@@ -30,6 +30,73 @@ th{color:#667085;background:#fafbfc}.low{color:#b42318;font-weight:bold}
 .notice{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:11px;border-radius:9px;font-size:13px;line-height:1.6;margin-top:14px}
 footer{text-align:center;color:#667085;font-size:12px;padding:15px}
 @media(max-width:650px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:22px}}
+
+/* עיצוב כהה ונוח לקריאה */
+:root{color-scheme:dark;font-family:Arial,"Noto Sans Hebrew",sans-serif;color:#e5e7eb;background:#0b1120}
+body{background:linear-gradient(180deg,#0b1120 0%,#111827 100%);min-height:100vh;color:#e5e7eb}
+main{max-width:1100px;padding:22px}
+h1{color:#f8fafc;font-size:27px}
+.muted,.hint,label,.stat small{color:#9ca3af}
+.stat,.panel{background:#151f32;border:1px solid #29364d;border-radius:16px;box-shadow:0 8px 24px #0003}
+.stat strong{color:#f8fafc}
+nav{gap:8px;padding:4px 0 8px}
+button{background:#263449;color:#e5e7eb;border:1px solid #35445c;transition:background .15s,border-color .15s}
+button:hover{background:#34445e}
+button.primary,.active{background:#2563eb;color:#fff;border-color:#3b82f6}
+button.danger{background:#51252d;color:#fecaca;border-color:#7f303c}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{background:#0e1728;color:#f3f4f6;border:1px solid #37465e;border-radius:10px;min-height:44px}
+input::placeholder{color:#718096}
+input:focus,select:focus{outline:2px solid #3b82f6;outline-offset:1px;border-color:#60a5fa}
+th{background:#1c2940;color:#cbd5e1}
+th,td{border-bottom:1px solid #29364d}
+tr:hover td{background:#1a2940}
+.low{color:#fca5a5}
+.notice{background:#172b49;border:1px solid #28518a;color:#bfdbfe;border-radius:12px}
+.empty{color:#9ca3af}
+footer{color:#8492a8}
+@media(max-width:650px){
+ main{padding:12px;max-width:100%}
+ header{align-items:flex-start;flex-direction:column}
+ header .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ header .actions button{min-height:44px}
+ h1{font-size:23px}
+ .stats{gap:8px;margin:12px 0}
+ .stat{padding:12px;min-width:0}
+ .stat small{font-size:12px;margin-bottom:6px}
+ .stat strong{font-size:25px}
+ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:7px;margin:12px 0}
+ nav button{min-height:44px;padding:10px 6px;font-size:14px}
+ .panel{padding:13px;border-radius:14px}
+ .grid{grid-template-columns:1fr;gap:10px}
+ .toolbar{align-items:stretch}
+ .toolbar input{min-width:0;width:100%}
+ .toolbar button{min-height:44px}
+ .table-wrap{overflow:visible}
+ table{display:block;width:100%;min-width:0}
+ thead{display:none}
+ tbody{display:grid;gap:10px}
+ tbody tr{display:block;background:#101a2c;border:1px solid #2b3a52;border-radius:12px;padding:7px 11px}
+ tbody td{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 2px;text-align:left;border-bottom:1px solid #26354b;font-size:14px;overflow-wrap:anywhere}
+ tbody td:last-child{border-bottom:0;justify-content:flex-start;flex-wrap:wrap}
+ tbody td::before{color:#9ca3af;font-size:12px;text-align:right;flex:0 0 auto}
+ #products td:nth-child(1)::before{content:"מוצר"}
+ #products td:nth-child(2)::before{content:"מלאי נוכחי"}
+ #products td:nth-child(3)::before{content:"סף התראה"}
+ #products td:nth-child(4)::before{content:"סה״כ נכנס"}
+ #products td:nth-child(5)::before{content:"סה״כ נמכר"}
+ #products td:nth-child(6)::before{content:"פעולות"}
+ #movements td:nth-child(1)::before{content:"תאריך"}
+ #movements td:nth-child(2)::before{content:"מוצר"}
+ #movements td:nth-child(3)::before{content:"תנועה"}
+ #movements td:nth-child(4)::before{content:"כמות"}
+ #movements td:nth-child(5)::before{content:"הערה"}
+ #movements td:nth-child(6)::before{content:"יתרה לאחר פעולה"}
+ #products td:nth-child(6) button{flex:1;min-height:40px}
+ .notice{font-size:12px;line-height:1.7}
+ footer{padding:18px 8px}
+}
+
 </style>
 </head>
 <body>
