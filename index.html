@@ -97,6 +97,30 @@ footer{color:#8492a8}
  footer{padding:18px 8px}
 }
 
+
+/* מסך מכירה מרובה מוצרים */
+.sale-items{display:grid;gap:9px;margin-top:14px}
+.sale-item{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;align-items:center;gap:10px;padding:11px;background:#0e192b;border:1px solid #30415b;border-radius:13px;direction:ltr}
+.sale-item-info{direction:rtl;text-align:center;min-width:0}
+.sale-item-name{font-weight:700;color:#f8fafc;font-size:16px;overflow-wrap:anywhere}
+.sale-item-stock{font-size:13px;color:#aab7ca;margin-top:5px}
+.sale-item-selected{font-size:13px;color:#93c5fd;margin-top:4px;min-height:18px}
+.sale-step{width:48px;height:46px;padding:0;font-size:27px;font-weight:bold;border-radius:12px}
+.sale-step.minus{background:#7f2938;border-color:#a33b4d;color:#fff}
+.sale-step.plus{background:#263449;color:#e5e7eb}
+.sale-step:disabled{opacity:.3}
+.sale-summary{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px;background:#1c2d48;border:1px solid #34547d;border-radius:12px;color:#dbeafe}
+.sale-summary strong{font-size:25px;color:#fff}
+.sale-details{margin-top:14px}
+.sale-actions{justify-content:space-between}
+.sale-actions button{min-height:46px}
+@media(max-width:650px){
+ .sale-item{grid-template-columns:48px minmax(0,1fr) 48px;padding:9px;gap:7px}
+ .sale-step{width:44px;height:44px}
+ .sale-item-name{font-size:15px}
+ .sale-summary{font-size:14px}
+ .sale-actions{display:grid;grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -113,9 +137,9 @@ footer{color:#8492a8}
 <div class="stat"><small>מוצרים במלאי נמוך</small><strong id="low">0</strong></div>
 </section>
 <nav>
-<button class="tab active" data-view="inventory">המלאי שלי</button>
+<button class="tab active" data-view="sale">רישום מכירה</button>
+<button class="tab" data-view="inventory">המלאי שלי</button>
 <button class="tab" data-view="product">הוספת מוצר</button>
-<button class="tab" data-view="sale">רישום מכירה</button>
 <button class="tab" data-view="receive">קליטת סחורה</button>
 <button class="tab" data-view="history">היסטוריה</button>
 </nav>
@@ -138,14 +162,16 @@ footer{color:#8492a8}
 </form>
 <p class="hint">בעריכת מוצר ניתן לשנות שם וסף התראה. שינוי הכמות מתבצע דרך קליטת סחורה או רישום מכירה, כדי לשמור היסטוריה מדויקת.</p>
 </section>
-<section id="sale" class="panel view hidden">
+<section id="sale" class="panel view">
 <h2>רישום מכירה</h2>
-<form id="saleForm"><div class="grid">
-<div><label for="saleProduct">מוצר</label><select id="saleProduct" required></select></div>
-<div><label for="saleQty">כמות שנמכרה</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
-<div><label for="saleDate">תאריך</label><input id="saleDate" type="date" required></div>
-<div><label for="saleNote">הערה (רשות)</label><input id="saleNote" maxlength="200"></div>
-</div><div class="actions"><button class="primary" type="submit">אישור מכירה והפחתה מהמלאי</button></div></form>
+<p class="hint">לחץ על − ליד כל מוצר כדי להוסיף יחידה למכירה. אפשר לבחור כמה מוצרים יחד; המלאי יתעדכן רק לאחר האישור.</p>
+<div id="saleItems" class="sale-items"></div>
+<div class="sale-summary"><span>סה״כ יחידות למכירה</span><strong id="saleTotal">0</strong></div>
+<div class="grid sale-details">
+<div><label for="saleDate">תאריך המכירה</label><input id="saleDate" type="date" required></div>
+<div><label for="saleNote">הערה משותפת למכירה (רשות)</label><input id="saleNote" maxlength="200" placeholder="לדוגמה: מכירה ללקוח"></div>
+</div>
+<div class="actions sale-actions"><button id="clearSale" type="button">ניקוי בחירה</button><button id="confirmSale" class="primary" type="button" disabled>אישור מכירה והפחתה מהמלאי</button></div>
 </section>
 <section id="receive" class="panel view hidden">
 <h2>קליטת סחורה</h2>
@@ -175,9 +201,15 @@ let data=load(); // שמירת מצב המערכת בזיכרון
 function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()} // שמירת הנתונים ורענון התצוגה
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))} // הגנה על הצגת טקסט שהוזן
 function move(p,type,qty,date,note){data.movements.unshift({id:uid(),productId:p.id,name:p.name,type,qty,date,note,balance:p.stock})} // הוספת תנועה להיסטוריה עם יתרת המלאי
-function render(){const total=data.products.reduce((n,p)=>n+p.stock,0);const month=today().slice(0,7);el("total").textContent=total;el("count").textContent=data.products.length;el("soldMonth").textContent=data.movements.filter(m=>m.type==="sale"&&m.date.startsWith(month)).reduce((n,m)=>n+m.qty,0);el("low").textContent=data.products.filter(p=>p.stock<=p.minQty).length;renderProducts();renderSelects();renderHistory()} // חישוב והצגת נתוני הסיכום
+
+const saleSelection={}; // כמויות שנבחרו למכירה אך טרם הופחתו מהמלאי
+function renderSaleItems(){const host=el("saleItems");if(!host)return;host.innerHTML=data.products.map(p=>{const n=saleSelection[p.id]||0;return '<div class="sale-item"><button type="button" class="sale-step minus" data-sale-add="'+p.id+'" aria-label="הוסף יחידה למכירה" '+(n>=p.stock?'disabled':'')+'>−</button><div class="sale-item-info"><div class="sale-item-name">'+safe(p.name)+'</div><div class="sale-item-stock">במלאי: '+p.stock+' '+safe(p.unit)+'</div><div class="sale-item-selected">'+(n?'נבחרו למכירה: '+n:'לא נבחר למכירה')+'</div></div><button type="button" class="sale-step plus" data-sale-remove="'+p.id+'" aria-label="הסר יחידה מהבחירה" '+(n<1?'disabled':'')+'>+</button></div>'}).join("")||'<div class="empty">אין מוצרים במלאי. יש להוסיף מוצר תחילה.</div>';const total=Object.values(saleSelection).reduce((a,b)=>a+b,0);el("saleTotal").textContent=total;el("confirmSale").disabled=total===0}
+el("saleItems").addEventListener("click",e=>{const add=e.target.dataset.saleAdd,remove=e.target.dataset.saleRemove;if(add){const p=data.products.find(x=>x.id===add);if(p&&(saleSelection[add]||0)<p.stock)saleSelection[add]=(saleSelection[add]||0)+1}else if(remove){saleSelection[remove]=Math.max(0,(saleSelection[remove]||0)-1);if(!saleSelection[remove])delete saleSelection[remove]}renderSaleItems()}); // בחירת כמויות והסרתן לפני ביצוע המכירה
+el("clearSale").addEventListener("click",()=>{Object.keys(saleSelection).forEach(k=>delete saleSelection[k]);renderSaleItems()}); // איפוס כל הכמויות שנבחרו
+el("confirmSale").addEventListener("click",()=>{const entries=Object.entries(saleSelection).filter(([,qty])=>qty>0);if(!entries.length)return;for(const [id,qty] of entries){const p=data.products.find(x=>x.id===id);if(!p||qty>p.stock)return alert("המלאי השתנה או שאינו מספיק עבור אחד המוצרים. הבחירה לא נשמרה; בדוק את הכמויות.");}const date=el("saleDate").value,note=el("saleNote").value.trim();if(!date)return alert("יש לבחור תאריך למכירה.");if(!confirm("לאשר מכירה של "+entries.reduce((n,[,q])=>n+q,0)+" יחידות ב-"+entries.length+" מוצרים?"))return;for(const [id,qty] of entries){const p=data.products.find(x=>x.id===id);p.stock-=qty;p.sold+=qty;move(p,"sale",qty,date,note)}Object.keys(saleSelection).forEach(k=>delete saleSelection[k]);el("saleNote").value="";persist();alert("המכירה נרשמה בהצלחה והמלאי עודכן.")}); // בדיקת המלאי ואישור כל פריטי המכירה יחד
+function render(){const total=data.products.reduce((n,p)=>n+p.stock,0);const month=today().slice(0,7);el("total").textContent=total;el("count").textContent=data.products.length;el("soldMonth").textContent=data.movements.filter(m=>m.type==="sale"&&m.date.startsWith(month)).reduce((n,m)=>n+m.qty,0);el("low").textContent=data.products.filter(p=>p.stock<=p.minQty).length;renderProducts();renderSelects();renderHistory();renderSaleItems()} // חישוב והצגת נתוני הסיכום
 function renderProducts(){const q=el("search").value.trim().toLowerCase();const list=data.products.filter(p=>p.name.toLowerCase().includes(q));el("products").innerHTML=list.map(p=>'<tr><td><b>'+safe(p.name)+'</b></td><td class="'+(p.stock<=p.minQty?"low":"")+'">'+p.stock+' '+safe(p.unit)+'</td><td>'+p.minQty+'</td><td>'+p.incoming+'</td><td>'+p.sold+'</td><td><button data-edit="'+p.id+'">עריכה</button> <button class="danger" data-delete="'+p.id+'">מחיקה</button></td></tr>').join("");el("emptyProducts").classList.toggle("hidden",list.length>0)} // ציור טבלת המלאי וסימון מוצרים שהגיעו לסף
-function renderSelects(){const opts=data.products.map(p=>'<option value="'+p.id+'">'+safe(p.name)+' (במלאי: '+p.stock+')</option>').join("")||'<option value="">יש להוסיף מוצר תחילה</option>';["saleProduct","receiveProduct"].forEach(id=>el(id).innerHTML=opts);["saleForm","receiveForm"].forEach(id=>el(id).querySelector("button[type=submit]").disabled=!data.products.length)} // עדכון רשימות הבחירה בטפסים
+function renderSelects(){const opts=data.products.map(p=>'<option value="'+p.id+'">'+safe(p.name)+' (במלאי: '+p.stock+')</option>').join("")||'<option value="">יש להוסיף מוצר תחילה</option>';el("receiveProduct").innerHTML=opts;el("receiveForm").querySelector("button[type=submit]").disabled=!data.products.length} // עדכון רשימת המוצרים לקליטת סחורה
 function renderHistory(){const f=el("historyFilter").value;const list=data.movements.filter(m=>f==="all"||m.type===f);el("movements").innerHTML=list.map(m=>'<tr><td>'+safe(m.date)+'</td><td>'+safe(m.name)+'</td><td>'+(m.type==="sale"?"מכירה":"קליטת סחורה")+'</td><td>'+(m.type==="sale"?"−":"+")+m.qty+'</td><td>'+safe(m.note||"")+'</td><td>'+m.balance+'</td></tr>').join("");el("emptyHistory").classList.toggle("hidden",list.length>0)} // הצגת היסטוריית המכירות והקליטות
 function tab(name){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));el(name).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===name));if(name==="product")resetProduct()} // מעבר בין מסכי המערכת
 function resetProduct(){el("productForm").reset();el("productId").value="";el("startQty").value=0;el("minQty").value=0;el("unit").value="יחידות";el("productTitle").textContent="הוספת מוצר"} // איפוס טופס המוצר
@@ -187,7 +219,6 @@ el("productForm").addEventListener("submit",e=>{e.preventDefault();const name=el
 el("clearProduct").addEventListener("click",resetProduct); // ניקוי טופס מוצר
 el("products").addEventListener("click",e=>{const id=e.target.dataset.edit||e.target.dataset.delete;if(!id)return;const p=data.products.find(x=>x.id===id);if(!p)return;if(e.target.dataset.edit){el("productId").value=p.id;el("name").value=p.name;el("minQty").value=p.minQty;el("unit").value=p.unit;el("startQty").value=0;el("productTitle").textContent="עריכת מוצר";tab("product");el("productId").value=p.id;el("name").value=p.name;el("minQty").value=p.minQty;el("unit").value=p.unit}else if(confirm('למחוק את "'+p.name+'"? תנועות העבר יישארו בהיסטוריה.')){data.products=data.products.filter(x=>x.id!==id);persist()}}); // טיפול בעריכת מוצר ובמחיקתו
 el("saleDate").value=today();el("receiveDate").value=today(); // קביעת תאריך ברירת מחדל לטפסים
-el("saleForm").addEventListener("submit",e=>{e.preventDefault();const p=data.products.find(x=>x.id===el("saleProduct").value),qty=Number(el("saleQty").value);if(!p||!Number.isInteger(qty)||qty<1)return alert("יש לבחור מוצר וכמות תקינה.");if(qty>p.stock)return alert("אין מספיק מלאי. הכמות הזמינה: "+p.stock);p.stock-=qty;p.sold+=qty;move(p,"sale",qty,el("saleDate").value,el("saleNote").value.trim());persist();el("saleQty").value=1;el("saleNote").value="";alert("המכירה נרשמה והמלאי עודכן.")}); // רישום מכירה והפחתת הכמות מהמלאי
 el("receiveForm").addEventListener("submit",e=>{e.preventDefault();const p=data.products.find(x=>x.id===el("receiveProduct").value),qty=Number(el("receiveQty").value);if(!p||!Number.isInteger(qty)||qty<1)return alert("יש לבחור מוצר וכמות תקינה.");p.stock+=qty;p.incoming+=qty;move(p,"receive",qty,el("receiveDate").value,el("receiveNote").value.trim());persist();el("receiveQty").value=1;el("receiveNote").value="";alert("הקליטה נרשמה והמלאי עודכן.")}); // קליטת סחורה והוספתה למלאי
 el("exportBackup").addEventListener("click",()=>download("basar-backup-"+today()+".json",JSON.stringify(data,null,2),"application/json")); // הורדת גיבוי מלא בפורמט JSON
 el("importBackup").addEventListener("click",()=>el("backupFile").click()); // פתיחת בחירת קובץ גיבוי
@@ -195,7 +226,7 @@ el("backupFile").addEventListener("change",async e=>{const file=e.target.files[0
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)} // יצירת קובץ להורדה
 el("csv").addEventListener("click",()=>{const rows=[["מוצר","מלאי נוכחי","סף התראה","סהכ נכנס","סהכ נמכר","יחידת מדידה"],...data.products.map(p=>[p.name,p.stock,p.minQty,p.incoming,p.sold,p.unit])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");download("basar-inventory-"+today()+".csv",csv,"text/csv;charset=utf-8")}); // יצוא טבלת המלאי לקובץ CSV התומך בעברית
 if(!localStorage.getItem(KEY))localStorage.setItem(KEY,JSON.stringify(data)); // שמירת הרשימה הראשונית פעם אחת בלבד
-render(); // הצגת המערכת עם המלאי שהוזן
+render();tab("sale"); // פתיחת מסך המכירות כברירת מחדל והצגת המלאי
 </script>
 </body>
 </html>
