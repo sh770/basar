@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172033">
+<title>ניהול מלאי אישי</title>
+<style>
+:root{font-family:Arial,"Noto Sans Hebrew",sans-serif;color:#172033;background:#f3f5f9}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}
+main{max-width:1050px;margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:25px;margin:0 0 5px}.muted,.hint{color:#667085;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.stat,.panel{background:white;border:1px solid #e1e6ef;border-radius:14px;padding:15px}
+.stat small{display:block;color:#667085;margin-bottom:8px}.stat strong{font-size:27px}
+nav{display:flex;gap:7px;overflow:auto;margin:15px 0}
+button{border:0;border-radius:9px;padding:10px 13px;cursor:pointer;background:#e8edf5;color:#243047}
+button.primary,.active{background:#2563eb;color:white}button.danger{background:#fee2e2;color:#991b1b}
+.panel{margin-bottom:14px}.panel h2{font-size:18px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+label{display:block;font-size:13px;color:#667085;margin-bottom:6px}
+input,select{width:100%;padding:11px;border:1px solid #d5dce7;border-radius:9px;background:white}
+.actions,.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.toolbar{align-items:center}.toolbar input{flex:1;min-width:180px}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:580px}
+th,td{text-align:right;padding:11px;border-bottom:1px solid #e7ebf1;font-size:14px}
+th{color:#667085;background:#fafbfc}.low{color:#b42318;font-weight:bold}
+.hidden{display:none!important}.empty{text-align:center;color:#667085;padding:22px}
+.notice{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:11px;border-radius:9px;font-size:13px;line-height:1.6;margin-top:14px}
+footer{text-align:center;color:#667085;font-size:12px;padding:15px}
+@media(max-width:650px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>ניהול מלאי אישי</h1><div class="muted">מעקב מלאי, מכירות וקליטת סחורה</div></div>
+<div class="actions"><button id="exportBackup">ייצוא גיבוי</button><button id="importBackup">ייבוא גיבוי</button><input id="backupFile" type="file" accept="application/json" class="hidden"></div>
+</header>
+<div class="notice">הנתונים נשמרים בדפדפן הזה בלבד באמצעות LocalStorage. מומלץ לייצא גיבוי באופן קבוע. ניקוי נתוני הדפדפן עלול למחוק את המלאי וההיסטוריה.</div>
+<section class="stats">
+<div class="stat"><small>יחידות במלאי</small><strong id="total">0</strong></div>
+<div class="stat"><small>סוגי מוצרים</small><strong id="count">0</strong></div>
+<div class="stat"><small>נמכרו החודש</small><strong id="soldMonth">0</strong></div>
+<div class="stat"><small>מוצרים במלאי נמוך</small><strong id="low">0</strong></div>
+</section>
+<nav>
+<button class="tab active" data-view="inventory">המלאי שלי</button>
+<button class="tab" data-view="product">הוספת מוצר</button>
+<button class="tab" data-view="sale">רישום מכירה</button>
+<button class="tab" data-view="receive">קליטת סחורה</button>
+<button class="tab" data-view="history">היסטוריה</button>
+</nav>
+<section id="inventory" class="panel view">
+<h2>רשימת מוצרים</h2>
+<div class="toolbar"><input id="search" placeholder="חיפוש מוצר..."><button id="csv">ייצוא CSV</button></div>
+<div class="table-wrap"><table><thead><tr><th>מוצר</th><th>מלאי נוכחי</th><th>סף התראה</th><th>סה״כ נכנס</th><th>סה״כ נמכר</th><th>פעולות</th></tr></thead><tbody id="products"></tbody></table></div>
+<div id="emptyProducts" class="empty hidden">לא נמצאו מוצרים.</div>
+</section>
+<section id="product" class="panel view hidden">
+<h2 id="productTitle">הוספת מוצר</h2>
+<form id="productForm"><input id="productId" type="hidden">
+<div class="grid">
+<div><label for="name">שם מוצר *</label><input id="name" required maxlength="100"></div>
+<div><label for="startQty">כמות התחלתית</label><input id="startQty" type="number" min="0" step="1" value="0"></div>
+<div><label for="minQty">סף התראה</label><input id="minQty" type="number" min="0" step="1" value="0"></div>
+<div><label for="unit">יחידת מדידה</label><input id="unit" value="יחידות" maxlength="20"></div>
+</div>
+<div class="actions"><button class="primary" type="submit">שמירה</button><button type="button" id="clearProduct">ניקוי</button></div>
+</form>
+<p class="hint">בעריכת מוצר ניתן לשנות שם וסף התראה. שינוי הכמות מתבצע דרך קליטת סחורה או רישום מכירה, כדי לשמור היסטוריה מדויקת.</p>
+</section>
+<section id="sale" class="panel view hidden">
+<h2>רישום מכירה</h2>
+<form id="saleForm"><div class="grid">
+<div><label for="saleProduct">מוצר</label><select id="saleProduct" required></select></div>
+<div><label for="saleQty">כמות שנמכרה</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
+<div><label for="saleDate">תאריך</label><input id="saleDate" type="date" required></div>
+<div><label for="saleNote">הערה (רשות)</label><input id="saleNote" maxlength="200"></div>
+</div><div class="actions"><button class="primary" type="submit">אישור מכירה והפחתה מהמלאי</button></div></form>
+</section>
+<section id="receive" class="panel view hidden">
+<h2>קליטת סחורה</h2>
+<form id="receiveForm"><div class="grid">
+<div><label for="receiveProduct">מוצר</label><select id="receiveProduct" required></select></div>
+<div><label for="receiveQty">כמות שהתקבלה</label><input id="receiveQty" type="number" min="1" step="1" value="1" required></div>
+<div><label for="receiveDate">תאריך קבלה</label><input id="receiveDate" type="date" required></div>
+<div><label for="receiveNote">הערה (רשות)</label><input id="receiveNote" maxlength="200"></div>
+</div><div class="actions"><button class="primary" type="submit">אישור קליטה והוספה למלאי</button></div></form>
+</section>
+<section id="history" class="panel view hidden">
+<h2>היסטוריית תנועות</h2>
+<div class="toolbar"><select id="historyFilter"><option value="all">כל התנועות</option><option value="sale">מכירות</option><option value="receive">קליטות</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>תאריך</th><th>מוצר</th><th>תנועה</th><th>כמות</th><th>הערה</th><th>יתרה לאחר פעולה</th></tr></thead><tbody id="movements"></tbody></table></div>
+<div id="emptyHistory" class="empty hidden">אין עדיין תנועות.</div>
+</section>
+<footer>מערכת מלאי פרטית · ללא סליקה וללא שליחת נתונים לשרת</footer>
+</main>
+<script>
+const KEY="basar_inventory_v1"; // מפתח קבוע לשמירת המידע בדפדפן
+const initial=[["טחון",11],["עוף מחולק",6],["שניצל",10],["פרגית",12],["כרעיים",7],["נקניקיות קראנץ",12],["נקניקיות עוף",11],["כנפיים",5],["קבאב",10],["פלאנקן",7]]; // רשימת המלאי הראשונית שנמסרה
+const el=id=>document.getElementById(id); // קיצור לשליפת רכיבים
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}; // תאריך מקומי בפורמט אחיד
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)} // יצירת מזהה ייחודי לרשומות
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.products)&&Array.isArray(x.movements))return x}catch(e){}return {products:initial.map(([name,stock])=>({id:uid(),name,stock,minQty:0,incoming:stock,sold:0,unit:"יחידות"})),movements:[]}} // טעינת נתונים או יצירת המלאי הראשוני בפעם הראשונה
+let data=load(); // שמירת מצב המערכת בזיכרון
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()} // שמירת הנתונים ורענון התצוגה
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))} // הגנה על הצגת טקסט שהוזן
+function move(p,type,qty,date,note){data.movements.unshift({id:uid(),productId:p.id,name:p.name,type,qty,date,note,balance:p.stock})} // הוספת תנועה להיסטוריה עם יתרת המלאי
+function render(){const total=data.products.reduce((n,p)=>n+p.stock,0);const month=today().slice(0,7);el("total").textContent=total;el("count").textContent=data.products.length;el("soldMonth").textContent=data.movements.filter(m=>m.type==="sale"&&m.date.startsWith(month)).reduce((n,m)=>n+m.qty,0);el("low").textContent=data.products.filter(p=>p.stock<=p.minQty).length;renderProducts();renderSelects();renderHistory()} // חישוב והצגת נתוני הסיכום
+function renderProducts(){const q=el("search").value.trim().toLowerCase();const list=data.products.filter(p=>p.name.toLowerCase().includes(q));el("products").innerHTML=list.map(p=>'<tr><td><b>'+safe(p.name)+'</b></td><td class="'+(p.stock<=p.minQty?"low":"")+'">'+p.stock+' '+safe(p.unit)+'</td><td>'+p.minQty+'</td><td>'+p.incoming+'</td><td>'+p.sold+'</td><td><button data-edit="'+p.id+'">עריכה</button> <button class="danger" data-delete="'+p.id+'">מחיקה</button></td></tr>').join("");el("emptyProducts").classList.toggle("hidden",list.length>0)} // ציור טבלת המלאי וסימון מוצרים שהגיעו לסף
+function renderSelects(){const opts=data.products.map(p=>'<option value="'+p.id+'">'+safe(p.name)+' (במלאי: '+p.stock+')</option>').join("")||'<option value="">יש להוסיף מוצר תחילה</option>';["saleProduct","receiveProduct"].forEach(id=>el(id).innerHTML=opts);["saleForm","receiveForm"].forEach(id=>el(id).querySelector("button[type=submit]").disabled=!data.products.length)} // עדכון רשימות הבחירה בטפסים
+function renderHistory(){const f=el("historyFilter").value;const list=data.movements.filter(m=>f==="all"||m.type===f);el("movements").innerHTML=list.map(m=>'<tr><td>'+safe(m.date)+'</td><td>'+safe(m.name)+'</td><td>'+(m.type==="sale"?"מכירה":"קליטת סחורה")+'</td><td>'+(m.type==="sale"?"−":"+")+m.qty+'</td><td>'+safe(m.note||"")+'</td><td>'+m.balance+'</td></tr>').join("");el("emptyHistory").classList.toggle("hidden",list.length>0)} // הצגת היסטוריית המכירות והקליטות
+function tab(name){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));el(name).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===name));if(name==="product")resetProduct()} // מעבר בין מסכי המערכת
+function resetProduct(){el("productForm").reset();el("productId").value="";el("startQty").value=0;el("minQty").value=0;el("unit").value="יחידות";el("productTitle").textContent="הוספת מוצר"} // איפוס טופס המוצר
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.view))); // הפעלת ניווט המסכים
+el("search").addEventListener("input",renderProducts);el("historyFilter").addEventListener("change",renderHistory); // הפעלת חיפוש וסינון היסטוריה
+el("productForm").addEventListener("submit",e=>{e.preventDefault();const name=el("name").value.trim(),id=el("productId").value,min=Number(el("minQty").value),qty=Number(el("startQty").value);if(!name||!Number.isInteger(min)||min<0||!Number.isInteger(qty)||qty<0)return alert("יש להזין שם וכמויות שלמות שאינן שליליות.");if(id){const p=data.products.find(x=>x.id===id);if(p){p.name=name;p.minQty=min;p.unit=el("unit").value.trim()||"יחידות"}}else{const p={id:uid(),name,stock:qty,minQty:min,incoming:qty,sold:0,unit:el("unit").value.trim()||"יחידות"};data.products.push(p);if(qty)move(p,"receive",qty,today(),"מלאי התחלתי")}persist();resetProduct();tab("inventory")}); // יצירת מוצר או עדכון פרטיו בלי לשנות היסטוריית מלאי
+el("clearProduct").addEventListener("click",resetProduct); // ניקוי טופס מוצר
+el("products").addEventListener("click",e=>{const id=e.target.dataset.edit||e.target.dataset.delete;if(!id)return;const p=data.products.find(x=>x.id===id);if(!p)return;if(e.target.dataset.edit){el("productId").value=p.id;el("name").value=p.name;el("minQty").value=p.minQty;el("unit").value=p.unit;el("startQty").value=0;el("productTitle").textContent="עריכת מוצר";tab("product");el("productId").value=p.id;el("name").value=p.name;el("minQty").value=p.minQty;el("unit").value=p.unit}else if(confirm('למחוק את "'+p.name+'"? תנועות העבר יישארו בהיסטוריה.')){data.products=data.products.filter(x=>x.id!==id);persist()}}); // טיפול בעריכת מוצר ובמחיקתו
+el("saleDate").value=today();el("receiveDate").value=today(); // קביעת תאריך ברירת מחדל לטפסים
+el("saleForm").addEventListener("submit",e=>{e.preventDefault();const p=data.products.find(x=>x.id===el("saleProduct").value),qty=Number(el("saleQty").value);if(!p||!Number.isInteger(qty)||qty<1)return alert("יש לבחור מוצר וכמות תקינה.");if(qty>p.stock)return alert("אין מספיק מלאי. הכמות הזמינה: "+p.stock);p.stock-=qty;p.sold+=qty;move(p,"sale",qty,el("saleDate").value,el("saleNote").value.trim());persist();el("saleQty").value=1;el("saleNote").value="";alert("המכירה נרשמה והמלאי עודכן.")}); // רישום מכירה והפחתת הכמות מהמלאי
+el("receiveForm").addEventListener("submit",e=>{e.preventDefault();const p=data.products.find(x=>x.id===el("receiveProduct").value),qty=Number(el("receiveQty").value);if(!p||!Number.isInteger(qty)||qty<1)return alert("יש לבחור מוצר וכמות תקינה.");p.stock+=qty;p.incoming+=qty;move(p,"receive",qty,el("receiveDate").value,el("receiveNote").value.trim());persist();el("receiveQty").value=1;el("receiveNote").value="";alert("הקליטה נרשמה והמלאי עודכן.")}); // קליטת סחורה והוספתה למלאי
+el("exportBackup").addEventListener("click",()=>download("basar-backup-"+today()+".json",JSON.stringify(data,null,2),"application/json")); // הורדת גיבוי מלא בפורמט JSON
+el("importBackup").addEventListener("click",()=>el("backupFile").click()); // פתיחת בחירת קובץ גיבוי
+el("backupFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const x=JSON.parse(await file.text());if(!Array.isArray(x.products)||!Array.isArray(x.movements))throw Error();if(confirm("ייבוא הגיבוי יחליף את הנתונים הקיימים. להמשיך?")){data=x;persist();alert("הגיבוי נטען בהצלחה.")}}catch(err){alert("קובץ גיבוי לא תקין.")}finally{e.target.value=""}}); // בדיקת קובץ הגיבוי וטעינתו לאחר אישור
+function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)} // יצירת קובץ להורדה
+el("csv").addEventListener("click",()=>{const rows=[["מוצר","מלאי נוכחי","סף התראה","סהכ נכנס","סהכ נמכר","יחידת מדידה"],...data.products.map(p=>[p.name,p.stock,p.minQty,p.incoming,p.sold,p.unit])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");download("basar-inventory-"+today()+".csv",csv,"text/csv;charset=utf-8")}); // יצוא טבלת המלאי לקובץ CSV התומך בעברית
+if(!localStorage.getItem(KEY))localStorage.setItem(KEY,JSON.stringify(data)); // שמירת הרשימה הראשונית פעם אחת בלבד
+render(); // הצגת המערכת עם המלאי שהוזן
+</script>
+</body>
+</html>
