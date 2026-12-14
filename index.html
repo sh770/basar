@@ -194,11 +194,10 @@ footer{color:#8492a8}
 </main>
 <script>
 const KEY="basar_inventory_v1"; // מפתח קבוע לשמירת המידע בדפדפן
-const initial=[["טחון",11],["עוף מחולק",6],["שניצל",10],["פרגית",12],["כרעיים",7],["נקניקיות קראנץ",12],["נקניקיות עוף",11],["כנפיים",5],["קבאב",10],["פלאנקן",7]]; // רשימת המלאי הראשונית שנמסרה
 const el=id=>document.getElementById(id); // קיצור לשליפת רכיבים
 const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}; // תאריך מקומי בפורמט אחיד
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)} // יצירת מזהה ייחודי לרשומות
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.products)&&Array.isArray(x.movements))return x}catch(e){}return {products:initial.map(([name,stock])=>({id:uid(),name,stock,minQty:0,incoming:stock,sold:0,unit:"יחידות"})),movements:[]}} // טעינת נתונים או יצירת המלאי הראשוני בפעם הראשונה
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.products)&&Array.isArray(x.movements))return x}catch(e){}return {products:[],movements:[]}} // טעינת נתונים שמורים; בהתקנה חדשה מתחילים ברשימה ריקה ללא מוצרים קשיחים בקוד
 let data=load(); // שמירת מצב המערכת בזיכרון
 function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()} // שמירת הנתונים ורענון התצוגה
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))} // הגנה על הצגת טקסט שהוזן
