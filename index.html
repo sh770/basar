@@ -159,10 +159,10 @@ nav button span{font-size:13px}
 .share-options button{min-height:42px;padding:9px 13px}
 @media(max-width:650px){.share-options{display:grid;grid-template-columns:1fr}.share-options button{width:100%}}
 /* כפתור שיתוף מלאי בולט בראש מסך המלאי */
-.inventory-share{display:flex;justify-content:flex-start;margin:0 0 12px}
+.inventory-share{display:block;margin:0 0 12px}.inventory-share summary{display:inline-flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;min-height:44px;padding:10px 18px;background:#16834a;border:1px solid #20a45f;border-radius:10px;color:#fff;font-weight:700}.inventory-share summary::-webkit-details-marker{display:none}.inventory-share[open] summary{background:#116b3c}
 #whatsappStock{min-height:44px;padding:10px 18px;background:#16834a;border-color:#20a45f;color:#fff;font-weight:700}
 #whatsappStock:hover{background:#116b3c}
-@media(max-width:650px){.inventory-share{display:block}.inventory-share #whatsappStock{width:100%;min-height:46px}}
+@media(max-width:650px){.inventory-share summary{width:100%;min-height:46px}}
 </style>
 </head>
 <body>
@@ -188,14 +188,14 @@ nav button span{font-size:13px}
 </section>
 <section id="inventory" class="panel view">
 <header class="management-header">
-<div><h1>ניהול מלאי אישי</h1><div class="muted">מעקב מלאי, מכירות וקליטת סחורה</div><div class="inventory-share">
-<button id="whatsappStock" class="primary" type="button" aria-expanded="false" aria-controls="stockShareOptions" onclick="toggleStockShare(event)">📤 שיתוף מלאי</button>
+<div><h1>ניהול מלאי אישי</h1><div class="muted">מעקב מלאי, מכירות וקליטת סחורה</div><details class="inventory-share">
+<summary id="whatsappStock" class="primary">📤 שיתוף מלאי</summary>
 <div id="stockShareOptions" class="share-options" hidden>
 <button id="shareWhatsApp" type="button">🟢 WhatsApp</button>
 <button id="shareNative" type="button">📲 שיתוף דרך אפליקציה אחרת</button>
 <button id="copyStock" type="button">📋 העתקת דוח מלאי</button>
 </div>
-</div></div>
+</div></details>
 <div class="actions"><button id="exportBackup">💾 ייצוא גיבוי</button><button id="importBackup">📂 ייבוא גיבוי</button><input id="backupFile" type="file" accept="application/json" class="hidden"></div>
 </header>
 
@@ -288,7 +288,6 @@ function download(name,content,type){const url=URL.createObjectURL(new Blob([con
 el("csv").addEventListener("click",()=>{const rows=[["מוצר","מלאי נוכחי","סף התראה","סהכ נכנס","סהכ נמכר","יחידת מדידה"],...data.products.map(p=>[p.name,p.stock,p.minQty,p.incoming,p.sold,p.unit])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");download("basar-inventory-"+today()+".csv",csv,"text/csv;charset=utf-8")}); // יצוא טבלת המלאי לקובץ CSV התומך בעברית
 // בניית הודעת מלאי אחידה לשימוש בכל אפשרויות השיתוף
 function buildStockMessage(){if(!data.products.length){alert("אין מוצרים להצגה במלאי.");return null;}const list=data.products.filter(p=>Number(p.stock)>0).sort((a,b)=>a.name.localeCompare(b.name,"he"));const total=list.reduce((sum,p)=>sum+Number(p.stock||0),0);const lines=["📦 דוח מלאי עדכני","📅 "+today(),"","פירוט מוצרים:",...list.map(p=>"• "+p.name+" — "+p.stock+" "+(p.unit||"יחידות")),"","סה״כ: "+total+" יחידות","מספר סוגי מוצרים במלאי: "+list.length];return lines.join("\n");}
-function toggleStockShare(event){const button=event.currentTarget;const options=el("stockShareOptions");if(!options)return;options.hidden=!options.hidden;button.setAttribute("aria-expanded",String(!options.hidden));} // פתיחה וסגירה ישירה של אפשרויות השיתוף בלחיצה על הכפתור
 el("shareWhatsApp").addEventListener("click",()=>{const message=buildStockMessage();if(!message)return;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");}); // פתיחת WhatsApp עם דוח המלאי
 el("shareNative").addEventListener("click",async()=>{const message=buildStockMessage();if(!message)return;if(navigator.share){try{await navigator.share({title:"דוח מלאי עדכני",text:message});}catch(error){if(error.name!=="AbortError")alert("לא ניתן לפתוח את אפשרויות השיתוף במכשיר.");}}else{alert("שיתוף מערכת אינו נתמך בדפדפן הזה. אפשר להשתמש באפשרות העתקת הדוח.");}}); // פתיחת תפריט השיתוף של המכשיר
 el("copyStock").addEventListener("click",async()=>{const message=buildStockMessage();if(!message)return;try{await navigator.clipboard.writeText(message);alert("דוח המלאי הועתק ללוח.");}catch(error){const field=document.createElement("textarea");field.value=message;document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();alert(copied?"דוח המלאי הועתק ללוח.":"לא ניתן להעתיק אוטומטית. אפשר לבחור ולהעתיק את הטקסט.");}}); // העתקת דוח המלאי ללוח עם חלופת תאימות
