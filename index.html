@@ -134,13 +134,50 @@ footer{color:#8492a8}
  .sale-summary{font-size:14px}
  .sale-actions{display:grid;grid-template-columns:1fr}
 }
+
+/* ניווט עליון קבוע וגישה מהירה לפעולות */
+nav{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 -22px 12px;padding:9px 22px;background:#0b1120ed;border-bottom:1px solid #29364d;backdrop-filter:blur(12px)}
+nav button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 9px;font-size:14px;white-space:nowrap}
+nav button span{font-size:13px}
+.view{scroll-margin-top:76px}
+#sale{margin-top:8px}
+.management-header{margin-top:22px}
+@media(max-width:650px){
+ nav{margin:0 -12px 10px;padding:8px 8px;gap:5px}
+ nav button{min-height:43px;padding:6px 2px;gap:3px;font-size:16px;flex-direction:column}
+ nav button span{font-size:10px;line-height:1.1}
+ #sale{margin-top:6px}
+ .management-header{margin-top:18px}
+ .management-header .actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .management-header .actions button{font-size:12px;padding:9px 5px;min-width:0}
+}
+
 </style>
 </head>
 <body>
 <main>
-<header>
+<nav aria-label="ניווט ראשי">
+<button class="tab active" data-view="sale" title="רישום מכירה">🛒 <span>מכירה</span></button>
+<button class="tab" data-view="inventory" title="המלאי שלי">📦 <span>מלאי</span></button>
+<button class="tab" data-view="receive" title="קליטת סחורה">⬇️ <span>קליטה</span></button>
+<button class="tab" data-view="product" title="הוספת מוצר">＋ <span>מוצר</span></button>
+<button class="tab" data-view="history" title="היסטוריית תנועות">🕘 <span>היסטוריה</span></button>
+</nav>
+<section id="sale" class="panel view">
+<h2>רישום מכירה</h2>
+<p class="hint">בחר כמות לכל מוצר באמצעות + ו־− או הקלד את הכמות ישירות. אפשר לרשום כמה מוצרים באותה מכירה.</p>
+<div class="sale-search"><input id="saleSearch" type="search" placeholder="🔎 חיפוש מוצר לפי שם..."><button id="clearSaleSearch" type="button">נקה חיפוש</button></div>
+<div id="saleItems" class="sale-items"></div>
+<div class="sale-summary"><span>סה״כ יחידות למכירה</span><strong id="saleTotal">0</strong></div>
+<div class="grid sale-details">
+<div><label for="saleDate">תאריך המכירה</label><input id="saleDate" type="date" required></div>
+<div><label for="saleNote">הערה משותפת למכירה (רשות)</label><input id="saleNote" maxlength="200" placeholder="לדוגמה: מכירה ללקוח"></div>
+</div>
+<div class="actions sale-actions"><button id="clearSale" type="button">ניקוי בחירה</button><button id="confirmSale" class="primary" type="button" disabled>אישור מכירה והפחתה מהמלאי</button></div>
+</section>
+<header class="management-header">
 <div><h1>ניהול מלאי אישי</h1><div class="muted">מעקב מלאי, מכירות וקליטת סחורה</div></div>
-<div class="actions"><button id="exportBackup">ייצוא גיבוי</button><button id="importBackup">ייבוא גיבוי</button><input id="backupFile" type="file" accept="application/json" class="hidden"></div>
+<div class="actions"><button id="exportBackup">💾 ייצוא גיבוי</button><button id="importBackup">📂 ייבוא גיבוי</button><input id="backupFile" type="file" accept="application/json" class="hidden"></div>
 </header>
 <div class="notice">הנתונים נשמרים בדפדפן הזה בלבד באמצעות LocalStorage. מומלץ לייצא גיבוי באופן קבוע. ניקוי נתוני הדפדפן עלול למחוק את המלאי וההיסטוריה.</div>
 <section class="stats">
@@ -149,13 +186,6 @@ footer{color:#8492a8}
 <div class="stat"><small>נמכרו החודש</small><strong id="soldMonth">0</strong></div>
 <div class="stat"><small>מוצרים במלאי נמוך</small><strong id="low">0</strong></div>
 </section>
-<nav>
-<button class="tab active" data-view="sale">רישום מכירה</button>
-<button class="tab" data-view="inventory">המלאי שלי</button>
-<button class="tab" data-view="product">הוספת מוצר</button>
-<button class="tab" data-view="receive">קליטת סחורה</button>
-<button class="tab" data-view="history">היסטוריה</button>
-</nav>
 <section id="inventory" class="panel view">
 <h2>רשימת מוצרים</h2>
 <div class="toolbar"><input id="search" placeholder="חיפוש מוצר..."><button id="csv">ייצוא CSV</button><button id="whatsappStock" class="primary" type="button">שליחת מלאי בוואטסאפ</button></div>
@@ -175,18 +205,7 @@ footer{color:#8492a8}
 </form>
 <p class="hint">בעריכת מוצר ניתן לשנות שם וסף התראה. שינוי הכמות מתבצע דרך קליטת סחורה או רישום מכירה, כדי לשמור היסטוריה מדויקת.</p>
 </section>
-<section id="sale" class="panel view">
-<h2>רישום מכירה</h2>
-<p class="hint">בחר כמות לכל מוצר באמצעות + ו־− או הקלד את הכמות ישירות. אפשר לרשום כמה מוצרים באותה מכירה.</p>
-<div class="sale-search"><input id="saleSearch" type="search" placeholder="🔎 חיפוש מוצר לפי שם..."><button id="clearSaleSearch" type="button">נקה חיפוש</button></div>
-<div id="saleItems" class="sale-items"></div>
-<div class="sale-summary"><span>סה״כ יחידות למכירה</span><strong id="saleTotal">0</strong></div>
-<div class="grid sale-details">
-<div><label for="saleDate">תאריך המכירה</label><input id="saleDate" type="date" required></div>
-<div><label for="saleNote">הערה משותפת למכירה (רשות)</label><input id="saleNote" maxlength="200" placeholder="לדוגמה: מכירה ללקוח"></div>
-</div>
-<div class="actions sale-actions"><button id="clearSale" type="button">ניקוי בחירה</button><button id="confirmSale" class="primary" type="button" disabled>אישור מכירה והפחתה מהמלאי</button></div>
-</section>
+
 <section id="receive" class="panel view hidden">
 <h2>קליטת סחורה</h2>
 <p class="hint">לחץ על + ליד כל מוצר כדי להוסיף יחידה לקליטה. אפשר לבחור כמה מוצרים יחד; המלאי יתעדכן רק לאחר האישור.</p>
@@ -235,7 +254,7 @@ function render(){const total=data.products.reduce((n,p)=>n+p.stock,0);const mon
 function renderProducts(){const q=el("search").value.trim().toLowerCase();const list=data.products.filter(p=>p.name.toLowerCase().includes(q));el("products").innerHTML=list.map(p=>'<tr><td><b>'+safe(p.name)+'</b></td><td class="'+(p.stock<=p.minQty?"low":"")+'">'+p.stock+' '+safe(p.unit)+'</td><td>'+p.minQty+'</td><td>'+p.incoming+'</td><td>'+p.sold+'</td><td><button data-edit="'+p.id+'">עריכה</button> <button class="danger" data-delete="'+p.id+'">מחיקה</button></td></tr>').join("");el("emptyProducts").classList.toggle("hidden",list.length>0)} // ציור טבלת המלאי וסימון מוצרים שהגיעו לסף
 function renderSelects(){} // מסכי המכירה והקליטה מציגים את כל המוצרים ללא רשימות בחירה
 function renderHistory(){const f=el("historyFilter").value;const list=data.movements.filter(m=>f==="all"||m.type===f);el("movements").innerHTML=list.map(m=>'<tr><td>'+safe(m.date)+'</td><td>'+safe(m.name)+'</td><td>'+(m.type==="sale"?"מכירה":"קליטת סחורה")+'</td><td>'+(m.type==="sale"?"−":"+")+m.qty+'</td><td>'+safe(m.note||"")+'</td><td>'+m.balance+'</td></tr>').join("");el("emptyHistory").classList.toggle("hidden",list.length>0)} // הצגת היסטוריית המכירות והקליטות
-function tab(name){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));el(name).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===name));if(name==="product")resetProduct()} // מעבר בין מסכי המערכת
+function tab(name){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));el(name).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.view===name));if(name==="product")resetProduct();if(name!=="sale")el(name).scrollIntoView({behavior:"smooth",block:"start"})} // מעבר בין מסכי המערכת
 function resetProduct(){el("productForm").reset();el("productId").value="";el("startQty").value=0;el("minQty").value=0;el("unit").value="יחידות";el("productTitle").textContent="הוספת מוצר"} // איפוס טופס המוצר
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.view))); // הפעלת ניווט המסכים
 el("search").addEventListener("input",renderProducts);el("historyFilter").addEventListener("change",renderHistory); // הפעלת חיפוש וסינון היסטוריה
