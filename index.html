@@ -153,12 +153,16 @@ nav button span{font-size:13px}
 }
 
 
-/* שלושת כפתורי השיתוף מוצגים תמיד בשורה אחת */
-.share-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;width:100%}
-.share-options button{width:100%;min-width:0;min-height:46px;padding:9px 6px;white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.25}
+/* אזור שיתוף מלאי ברוחב מלא עם שלושה כפתורים בשורה אחת */
+.management-header>div:first-child{width:100%;min-width:0}
+.share-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;width:100%;min-width:0}
+.share-options button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:48px;padding:9px 5px;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:13px;line-height:1.25}
+#shareWhatsApp{background:#16834a!important;border-color:#20a45f!important;color:#fff!important;font-weight:700}
+#shareWhatsApp:hover{background:#116b3c!important}
 @media(max-width:650px){
- .share-options{gap:5px;margin:12px 0}
- .share-options button{min-height:50px;padding:7px 3px;font-size:11px;line-height:1.2}
+ .management-header>div:first-child{width:100%}
+ .share-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
+ .share-options button{min-height:52px;padding:7px 2px;font-size:11px;line-height:1.2}
 }
 </style>
 </head>
