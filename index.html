@@ -164,6 +164,9 @@ nav button span{font-size:13px}
  .share-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
  .share-options button{min-height:52px;padding:7px 2px;font-size:11px;line-height:1.2}
 }
+/* הבטחת הצגת כפתורי השיתוף בתוך כותרת המלאי */
+.management-header #stockShareOptions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;visibility:visible!important;opacity:1!important;width:100%!important;min-width:0!important;flex:0 0 100%!important;position:relative!important;z-index:5!important}
+.management-header #stockShareOptions button{display:block!important;visibility:visible!important;opacity:1!important;min-width:0!important;width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:clamp(10px,3vw,13px)!important}
 </style>
 </head>
 <body>
@@ -190,9 +193,13 @@ nav button span{font-size:13px}
 <section id="inventory" class="panel view">
 <header class="management-header">
 <div><h1>ניהול מלאי אישי</h1><div class="muted">מעקב מלאי, מכירות וקליטת סחורה</div></div>
+<div id="stockShareOptions" class="share-options" style="display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));visibility:visible!important;opacity:1!important;position:relative;z-index:5;flex:0 0 100%;width:100%;min-width:0;gap:6px;margin:12px 0">
+<button id="shareWhatsApp" type="button" style="display:block!important;visibility:visible!important;background:#16834a;border:1px solid #20a45f;color:#fff;font-weight:700;min-width:0;padding:10px 3px">🟢 WhatsApp</button>
+<button id="shareNative" type="button" style="display:block!important;visibility:visible!important;min-width:0;padding:10px 3px">📲 שיתוף באפליקציה</button>
+<button id="copyStock" type="button" style="display:block!important;visibility:visible!important;min-width:0;padding:10px 3px">📋 העתקת דוח</button>
+</div>
 <div class="actions"><button id="exportBackup">💾 ייצוא גיבוי</button><button id="importBackup">📂 ייבוא גיבוי</button><input id="backupFile" type="file" accept="application/json" class="hidden"></div>
 </header>
-<div id="stockShareOptions" class="share-options" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px;margin:12px 0">
 <button id="shareWhatsApp" type="button" style="background:#16834a;border-color:#20a45f;color:#fff;font-weight:700">🟢 WhatsApp</button>
 <button id="shareNative" type="button">📲 שיתוף באפליקציה</button>
 <button id="copyStock" type="button">📋 העתקת דוח</button>
