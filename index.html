@@ -185,7 +185,7 @@ nav button span{font-size:13px}
 <div><h1>ניהול מלאי אישי</h1><div class="muted">מעקב מלאי, מכירות וקליטת סחורה</div></div>
 <div class="actions"><button id="exportBackup">💾 ייצוא גיבוי</button><button id="importBackup">📂 ייבוא גיבוי</button><input id="backupFile" type="file" accept="application/json" class="hidden"></div>
 </header>
-<div class="notice">הנתונים נשמרים בדפדפן הזה בלבד באמצעות LocalStorage. מומלץ לייצא גיבוי באופן קבוע. ניקוי נתוני הדפדפן עלול למחוק את המלאי וההיסטוריה.</div>
+
 <section class="stats">
 <div class="stat"><small>יחידות במלאי</small><strong id="total">0</strong></div>
 <div class="stat"><small>סוגי מוצרים</small><strong id="count">0</strong></div>
@@ -230,7 +230,7 @@ nav button span{font-size:13px}
 <div class="table-wrap"><table><thead><tr><th>תאריך</th><th>מוצר</th><th>תנועה</th><th>כמות</th><th>הערה</th><th>יתרה לאחר פעולה</th></tr></thead><tbody id="movements"></tbody></table></div>
 <div id="emptyHistory" class="empty hidden">אין עדיין תנועות.</div>
 </section>
-<footer>מערכת מלאי פרטית · ללא סליקה וללא שליחת נתונים לשרת</footer>
+<footer>מערכת מלאי פרטית · ללא סליקה וללא שליחת נתונים לשרת<div class="footer-notice"><div class="notice">הנתונים נשמרים בדפדפן הזה בלבד באמצעות LocalStorage. מומלץ לייצא גיבוי באופן קבוע. ניקוי נתוני הדפדפן עלול למחוק את המלאי וההיסטוריה.</div></div></footer>
 </main>
 <script>
 const KEY="basar_inventory_v1"; // מפתח קבוע לשמירת המידע בדפדפן
