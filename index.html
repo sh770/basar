@@ -114,7 +114,9 @@ footer{color:#8492a8}
 .sale-details{margin-top:14px}
 .sale-actions{justify-content:space-between}
 .sale-actions button{min-height:46px}
+#whatsappStock{background:#16834a;border-color:#20a45f;color:#fff}
 @media(max-width:650px){
+ #whatsappStock{width:100%;min-height:44px}
  .sale-item{grid-template-columns:48px minmax(0,1fr) 48px;padding:9px;gap:7px}
  .sale-step{width:44px;height:44px}
  .sale-item-name{font-size:15px}
@@ -145,7 +147,7 @@ footer{color:#8492a8}
 </nav>
 <section id="inventory" class="panel view">
 <h2>רשימת מוצרים</h2>
-<div class="toolbar"><input id="search" placeholder="חיפוש מוצר..."><button id="csv">ייצוא CSV</button></div>
+<div class="toolbar"><input id="search" placeholder="חיפוש מוצר..."><button id="csv">ייצוא CSV</button><button id="whatsappStock" class="primary" type="button">שליחת מלאי בוואטסאפ</button></div>
 <div class="table-wrap"><table><thead><tr><th>מוצר</th><th>מלאי נוכחי</th><th>סף התראה</th><th>סה״כ נכנס</th><th>סה״כ נמכר</th><th>פעולות</th></tr></thead><tbody id="products"></tbody></table></div>
 <div id="emptyProducts" class="empty hidden">לא נמצאו מוצרים.</div>
 </section>
@@ -231,6 +233,7 @@ el("importBackup").addEventListener("click",()=>el("backupFile").click()); // פ
 el("backupFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const x=JSON.parse(await file.text());if(!Array.isArray(x.products)||!Array.isArray(x.movements))throw Error();if(confirm("ייבוא הגיבוי יחליף את הנתונים הקיימים. להמשיך?")){data=x;persist();alert("הגיבוי נטען בהצלחה.")}}catch(err){alert("קובץ גיבוי לא תקין.")}finally{e.target.value=""}}); // בדיקת קובץ הגיבוי וטעינתו לאחר אישור
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)} // יצירת קובץ להורדה
 el("csv").addEventListener("click",()=>{const rows=[["מוצר","מלאי נוכחי","סף התראה","סהכ נכנס","סהכ נמכר","יחידת מדידה"],...data.products.map(p=>[p.name,p.stock,p.minQty,p.incoming,p.sold,p.unit])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");download("basar-inventory-"+today()+".csv",csv,"text/csv;charset=utf-8")}); // יצוא טבלת המלאי לקובץ CSV התומך בעברית
+el("whatsappStock").addEventListener("click",()=>{if(!data.products.length)return alert("אין מוצרים להצגה במלאי.");const list=data.products.filter(p=>Number(p.stock)>0).sort((a,b)=>a.name.localeCompare(b.name,"he"));const total=list.reduce((sum,p)=>sum+Number(p.stock||0),0);const lines=["📦 *דוח מלאי עדכני*","📅 "+today(),"","*פירוט מוצרים:*",...list.map(p=>"• "+p.name+" — "+p.stock+" "+(p.unit||"יחידות")),"","*סה״כ:* "+total+" יחידות","*מספר סוגי מוצרים במלאי:* "+list.length];const message=lines.join("\n");const url="https://wa.me/?text="+encodeURIComponent(message);window.open(url,"_blank","noopener,noreferrer")}); // יצירת פירוט מלאי עדכני ופתיחת WhatsApp עם הודעה מוכנה לשליחה
 if(!localStorage.getItem(KEY))localStorage.setItem(KEY,JSON.stringify(data)); // שמירת הרשימה הראשונית פעם אחת בלבד
 render();tab("sale"); // פתיחת מסך המכירות כברירת מחדל והצגת המלאי
 </script>
