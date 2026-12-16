@@ -259,7 +259,9 @@ nav button span{font-size:13px}
 </main>
 <script>
 // הצגת הודעות ואישורים כחלק מגוף האתר במקום חלונות הדפדפן
+let appDialogTimer=null; // שמירת מזהה הטיימר לסגירה אוטומטית של הודעות
 function showMessage(title,message,type="info"){
+ if(appDialogTimer!==null)clearTimeout(appDialogTimer); // ביטול טיימר קודם כדי שהודעה חדשה לא תיסגר מוקדם
  const box=document.getElementById("appDialog");
  document.getElementById("appDialogHome").after(box);
  document.getElementById("appDialogTitle").textContent=title;
@@ -268,11 +270,13 @@ function showMessage(title,message,type="info"){
  box.className="app-dialog "+(type==="error"?"error":type==="success"?"success":type==="warning"?"warning":"");
  const actions=document.getElementById("appDialogActions");actions.innerHTML="";
  const close=document.createElement("button");close.type="button";close.textContent="סגירה";close.className="dialog-primary";
- close.addEventListener("click",()=>box.classList.add("hidden"));actions.appendChild(close);
+ close.addEventListener("click",()=>{clearTimeout(appDialogTimer);appDialogTimer=null;box.classList.add("hidden")});actions.appendChild(close);
  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+ appDialogTimer=setTimeout(()=>{box.classList.add("hidden");appDialogTimer=null},10000); // סגירת הודעת מידע אוטומטית לאחר עשר שניות
 }
 function askConfirmation(title,message,confirmText="אישור",danger=false,anchor=null){
  return new Promise(resolve=>{
+  if(appDialogTimer!==null)clearTimeout(appDialogTimer);appDialogTimer=null; // אישורי פעולה נשארים פתוחים עד לבחירת המשתמש
   const box=document.getElementById("appDialog");
   if(anchor&&anchor.isConnected)anchor.insertAdjacentElement("afterend",box);
   else document.getElementById("appDialogHome").after(box);
@@ -282,7 +286,7 @@ function askConfirmation(title,message,confirmText="אישור",danger=false,anc
   const actions=document.getElementById("appDialogActions");actions.innerHTML="";
   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="ביטול";
   const confirm=document.createElement("button");confirm.type="button";confirm.textContent=confirmText;confirm.className=danger?"dialog-danger":"dialog-primary";
-  const finish=value=>{box.classList.add("hidden");document.getElementById("appDialogHome").after(box);resolve(value)};
+  const finish=value=>{if(appDialogTimer!==null)clearTimeout(appDialogTimer);appDialogTimer=null;box.classList.add("hidden");document.getElementById("appDialogHome").after(box);resolve(value)};
   cancel.addEventListener("click",()=>finish(false),{once:true});confirm.addEventListener("click",()=>finish(true),{once:true});
   actions.append(cancel,confirm);box.scrollIntoView({behavior:"smooth",block:"nearest"});
  });
