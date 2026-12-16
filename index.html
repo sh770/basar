@@ -143,8 +143,9 @@ footer{color:#8492a8}
 }
 
 /* ניווט עליון קבוע וגישה מהירה לפעולות */
-nav{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 -22px 12px;padding:9px 22px;background:#0b1120ed;border-bottom:1px solid #29364d;backdrop-filter:blur(12px)}
+nav{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 -22px 12px;padding:9px 22px;background:#0b1120ed;border-bottom:1px solid #29364d;backdrop-filter:blur(12px)}
 nav button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 9px;font-size:14px;white-space:nowrap}
+nav .logout-tab{display:flex;align-items:center;justify-content:center;min-height:42px;padding:7px 9px;font-size:20px;line-height:1;text-decoration:none;white-space:nowrap}
 nav button span{font-size:13px}
 .view{scroll-margin-top:76px}
 #sale{margin-top:8px}
@@ -152,6 +153,7 @@ nav button span{font-size:13px}
 @media(max-width:650px){
  nav{margin:0 -12px 10px;padding:8px 8px;gap:5px}
  nav button{min-height:43px;padding:6px 2px;gap:3px;font-size:16px;flex-direction:column}
+ nav .logout-tab{min-height:43px;padding:6px 2px;flex-direction:column;font-size:20px}
  nav button span{font-size:10px;line-height:1.1}
  #sale{margin-top:6px}
  .management-header{margin-top:18px}
@@ -197,7 +199,7 @@ nav button span{font-size:13px}
 <button class="tab" data-view="receive" title="קליטת סחורה">⬇️ <span>קליטה</span></button>
 <button class="tab" data-view="product" title="הוספת מוצר">＋ <span>מוצר</span></button>
 <button class="tab" data-view="history" title="היסטוריית תנועות">🕘 <span>היסטוריה</span></button>
-<a class="tab logout-tab" href="/cdn-cgi/access/logout" aria-label="התנתקות מאובטחת מהמערכת">↪ <span>התנתקות</span></a>
+<a class="tab logout-tab" href="/cdn-cgi/access/logout" title="התנתקות" aria-label="התנתקות מאובטחת מהמערכת">⎋</a>
 </nav>
 <div id="cloudStatus" role="status">☁️ מתחבר למסד הנתונים...</div>
 <div id="appDialogHome"></div>
