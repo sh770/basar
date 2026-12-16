@@ -250,7 +250,7 @@ nav button span{font-size:13px}
 <button id="shareNative" type="button" style="display:block!important;visibility:visible!important;min-width:0;padding:10px 3px">📲 שיתוף באפליקציה</button>
 <button id="copyStock" type="button" style="display:block!important;visibility:visible!important;min-width:0;padding:10px 3px">📋 העתקת דוח</button>
 </div>
-<div class="actions"><button id="exportBackup">💾 ייצוא גיבוי</button><button id="importBackup">📂 ייבוא גיבוי</button><input id="backupFile" type="file" accept="application/json" class="hidden"></div>
+
 </header>
 
 
@@ -298,7 +298,7 @@ nav button span{font-size:13px}
 <div class="table-wrap"><table><thead><tr><th>תאריך</th><th>מוצר</th><th>תנועה</th><th>כמות</th><th>הערה</th><th>יתרה לאחר פעולה</th></tr></thead><tbody id="movements"></tbody></table></div>
 <div id="emptyHistory" class="empty hidden">אין עדיין תנועות.</div>
 </section>
-<footer>מערכת מלאי פרטית · הנתונים נשמרים בענן ומסונכרנים בין המכשירים<div class="footer-notice"><div class="notice">הנתונים נשמרים במסד נתונים מאובטח ב־Cloudflare. מומלץ לייצא גיבוי באופן קבוע.</div></div></footer>
+<footer>מערכת מלאי פרטית · הנתונים נשמרים בענן ומסונכרנים בין המכשירים</footer>
 </main>
 <script>
 // הצגת הודעות ואישורים כחלק מגוף האתר במקום חלונות הדפדפן
@@ -413,9 +413,9 @@ el("productForm").addEventListener("submit",async e=>{e.preventDefault();const n
 el("clearProduct").addEventListener("click",resetProduct); // ניקוי טופס מוצר
 el("products").addEventListener("click",async e=>{const id=e.target.dataset.edit||e.target.dataset.delete;if(!id)return;const p=data.products.find(x=>x.id===id);if(!p)return;if(e.target.dataset.edit){el("productId").value=p.id;el("name").value=p.name;el("minQty").value=p.minQty;el("unit").value=p.unit;el("boxQty").value=Number.isSafeInteger(p.boxQty)&&p.boxQty>0?p.boxQty:"";el("startQty").value=0;el("productTitle").textContent="עריכת מוצר";tab("product");el("productId").value=p.id;el("name").value=p.name;el("minQty").value=p.minQty;el("unit").value=p.unit;el("boxQty").value=Number.isSafeInteger(p.boxQty)&&p.boxQty>0?p.boxQty:""}else if(await askConfirmation("אישור מחיקת מוצר",'למחוק את "'+p.name+'"? תנועות העבר יישארו בהיסטוריה.',"מחיקת מוצר",true,e.target)){data.products=data.products.filter(x=>x.id!==id);await persist()}}); // טיפול בעריכת מוצר ובמחיקתו
 el("saleDate").value=today();el("receiveDate").value=today(); // קביעת תאריך ברירת מחדל למסכי התנועות
-el("exportBackup").addEventListener("click",()=>download("basar-backup-"+today()+".json",JSON.stringify(data,null,2),"application/json")); // הורדת גיבוי מלא בפורמט JSON
-el("importBackup").addEventListener("click",()=>el("backupFile").click()); // פתיחת בחירת קובץ גיבוי
-el("backupFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const x=JSON.parse(await file.text());if(!Array.isArray(x.products)||!Array.isArray(x.movements))throw Error();if(await askConfirmation("אישור ייבוא גיבוי","ייבוא הגיבוי יחליף את הנתונים הקיימים. להמשיך?","ייבוא גיבוי",true,el("importBackup"))){data=x;if(await persist())showMessage("הייבוא הושלם","הגיבוי נטען בהצלחה.","success")}}catch(err){showMessage("קובץ לא תקין","קובץ הגיבוי לא תקין או שאינו תואם למבנה הנתונים.","error")}finally{e.target.value=""}}); // בדיקת קובץ הגיבוי וטעינתו לאחר אישור
+// כפתור ייצוא הגיבוי הוסתר זמנית מהממשק.
+// כפתור ייבוא הגיבוי הוסתר זמנית מהממשק.
+// מאזין ייבוא הגיבוי הוסר זמנית יחד עם הפקד מהממשק.
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)} // יצירת קובץ להורדה
 el("csv").addEventListener("click",()=>{const rows=[["מוצר","מלאי נוכחי","סף התראה","סהכ נכנס","סהכ נמכר","יחידת מדידה"],...data.products.map(p=>[p.name,p.stock,p.minQty,p.incoming,p.sold,p.unit])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");download("basar-inventory-"+today()+".csv",csv,"text/csv;charset=utf-8")}); // יצוא טבלת המלאי לקובץ CSV התומך בעברית
 // בניית הודעת מלאי אחידה לשימוש בכל אפשרויות השיתוף
