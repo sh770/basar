@@ -262,7 +262,7 @@ nav button span{font-size:13px}
 </section>
 
 <h2>רשימת מוצרים</h2>
-<div class="toolbar"><input id="search" placeholder="חיפוש מוצר..."><button id="csv">ייצוא CSV</button></div>
+<div class="toolbar"><input id="search" placeholder="חיפוש מוצר..."></div>
 <div class="table-wrap"><table><thead><tr><th>מוצר</th><th>מלאי נוכחי</th><th>סף התראה</th><th>סה״כ נכנס</th><th>סה״כ נמכר</th><th>פעולות</th></tr></thead><tbody id="products"></tbody></table></div>
 <div id="emptyProducts" class="empty hidden">לא נמצאו מוצרים.</div>
 </section>
@@ -417,7 +417,7 @@ el("saleDate").value=today();el("receiveDate").value=today(); // קביעת תא
 // כפתור ייבוא הגיבוי הוסתר זמנית מהממשק.
 // מאזין ייבוא הגיבוי הוסר זמנית יחד עם הפקד מהממשק.
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)} // יצירת קובץ להורדה
-el("csv").addEventListener("click",()=>{const rows=[["מוצר","מלאי נוכחי","סף התראה","סהכ נכנס","סהכ נמכר","יחידת מדידה"],...data.products.map(p=>[p.name,p.stock,p.minQty,p.incoming,p.sold,p.unit])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");download("basar-inventory-"+today()+".csv",csv,"text/csv;charset=utf-8")}); // יצוא טבלת המלאי לקובץ CSV התומך בעברית
+// ייצוא CSV הוסר זמנית מהממשק.
 // בניית הודעת מלאי אחידה לשימוש בכל אפשרויות השיתוף
 function buildStockMessage(){if(!data.products.length){showMessage("המלאי ריק","אין מוצרים להצגה במלאי.","warning");return null;}const list=data.products.filter(p=>Number(p.stock)>0).sort((a,b)=>a.name.localeCompare(b.name,"he"));const total=list.reduce((sum,p)=>sum+Number(p.stock||0),0);const lines=["📦 דוח מלאי עדכני","📅 "+today(),"","פירוט מוצרים:",...list.map(p=>"• "+p.name+" — "+p.stock+" "+(p.unit||"יחידות")),"","סה״כ: "+total+" יחידות","מספר סוגי מוצרים במלאי: "+list.length];return lines.join("\n");}
 el("shareWhatsApp").addEventListener("click",()=>{const message=buildStockMessage();if(!message)return;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");}); // פתיחת WhatsApp עם דוח המלאי
