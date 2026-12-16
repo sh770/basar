@@ -181,25 +181,23 @@ nav button span{font-size:13px}
 .app-dialog-actions{display:flex;gap:8px;flex-wrap:wrap}.app-dialog-actions button{min-width:100px;min-height:42px}.app-dialog-actions .dialog-primary{background:#2563eb;border-color:#3b82f6;color:#fff}.app-dialog-actions .dialog-danger{background:#7f2938;border-color:#a33b4d;color:#fff}.app-dialog.inline-confirmation{width:100%;flex:0 0 100%}
 @media(max-width:650px){.app-dialog{padding:13px;margin:10px 0 13px}.app-dialog-actions{display:grid;grid-template-columns:1fr 1fr}.app-dialog-actions button{width:100%;min-width:0}}
 
-/* אזור חשבון וכפתור התנתקות הזמין בכל מסכי המערכת */
-.account-bar{display:flex;justify-content:flex-start;align-items:center;margin:0 0 10px}
-.logout-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 14px;border:1px solid #7f303c;border-radius:10px;background:#51252d;color:#fecaca;text-decoration:none;font-size:14px;font-weight:700}
-.logout-link:hover{background:#71303b;color:#fff}
-.logout-link:focus-visible{outline:2px solid #fca5a5;outline-offset:3px}
-@media(max-width:650px){.account-bar{margin-bottom:8px}.logout-link{width:100%;min-height:44px}}
+/* עיצוב כפתור ההתנתקות כחלק מסרגל הניווט העליון */
+.logout-tab{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fecaca;border-color:#7f303c;background:#51252d}
+.logout-tab:hover{background:#71303b;color:#fff}
+.logout-tab:focus-visible{outline:2px solid #fca5a5;outline-offset:3px}
 </style>
 </head>
 <body>
 <div id="cloudStartup" role="status" aria-live="polite"><div><strong id="cloudStartupTitle">מתחבר למסד הנתונים בענן</strong><p id="cloudStartupMessage">טוען את נתוני המלאי שלך. נא להמתין...</p><button id="retryCloud" class="primary hidden" type="button">ניסיון התחברות מחדש</button></div></div>
 <div id="cloudSavingOverlay" role="status" aria-live="polite"><div>☁️ שומר את השינויים בענן...</div></div>
 <main>
-<div class="account-bar"><a class="logout-link" href="/cdn-cgi/access/logout" aria-label="התנתקות מאובטחת מהמערכת">↪ התנתקות</a></div>
 <nav aria-label="ניווט ראשי">
 <button class="tab active" data-view="sale" title="רישום מכירה">🛒 <span>מכירה</span></button>
 <button class="tab" data-view="inventory" title="המלאי שלי">📦 <span>מלאי</span></button>
 <button class="tab" data-view="receive" title="קליטת סחורה">⬇️ <span>קליטה</span></button>
 <button class="tab" data-view="product" title="הוספת מוצר">＋ <span>מוצר</span></button>
 <button class="tab" data-view="history" title="היסטוריית תנועות">🕘 <span>היסטוריה</span></button>
+<a class="tab logout-tab" href="/cdn-cgi/access/logout" aria-label="התנתקות מאובטחת מהמערכת">↪ <span>התנתקות</span></a>
 </nav>
 <div id="cloudStatus" role="status">☁️ מתחבר למסד הנתונים...</div>
 <div id="appDialogHome"></div>
