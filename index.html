@@ -150,17 +150,17 @@ footer{color:#8492a8}
 }
 
 /* ניווט עליון קבוע וגישה מהירה לפעולות */
-nav{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 -22px 12px;padding:9px 22px;background:#0b1120ed;border-bottom:1px solid #29364d;backdrop-filter:blur(12px)}
+nav{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:0 -22px 12px;padding:9px 22px;background:#0b1120ed;border-bottom:1px solid #29364d;backdrop-filter:blur(12px)}
 nav button,nav .sales-link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 9px;font-size:14px;white-space:nowrap}
 nav .sales-link{color:#bfdbfe;text-decoration:none;border:1px solid #34547d;border-radius:9px;background:#1c2d48}
 nav .sales-link:hover{background:#263e60}
 nav .logout-tab{display:flex;align-items:center;justify-content:center;min-height:42px;padding:7px 9px;font-size:20px;line-height:1;text-decoration:none;white-space:nowrap}
-nav button span{font-size:13px}
+nav button span,nav .sales-link span{display:none}
 .view{scroll-margin-top:76px}
 #sale{margin-top:8px}
 .management-header{margin-top:22px}
 @media(max-width:650px){
- nav{margin:0 -12px 10px;padding:8px 8px;gap:5px}
+ nav{grid-template-columns:repeat(7,minmax(0,1fr));margin:0 -12px 10px;padding:7px 6px;gap:4px}
  nav button,nav .sales-link{min-height:43px;padding:6px 2px;gap:3px;font-size:16px;flex-direction:column}
  nav .sales-link{font-size:16px}
  nav .logout-tab{min-height:43px;padding:6px 2px;flex-direction:column;font-size:20px}
